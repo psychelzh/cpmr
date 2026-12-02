@@ -148,12 +148,12 @@ head(summary_result[["metrics"]])
 #> 6            FALSE
 head(predictions)
 #>   row fold   observed        joint     positive      negative
-#> 1   1    5 -0.6339456  0.344338065  0.344338065  8.673617e-18
+#> 1   1    5 -0.6339456  0.344338065  0.344338065  2.602085e-18
 #> 2   2    1  0.4116546 -0.478738601  0.028245399 -5.179443e-01
 #> 3   3    1  0.2898583 -0.032769603  0.073529511 -1.070810e-01
-#> 4   4    3  0.7870086  0.001199379  0.001199379  1.387779e-17
-#> 5   5    5  0.1169538 -0.028386998 -0.028386998  8.673617e-18
-#> 6   6    3  0.7875511  0.264960292  0.264960292  1.387779e-17
+#> 4   4    3  0.7870086  0.001199379  0.001199379  8.673617e-18
+#> 5   5    5  0.1169538 -0.028386998 -0.028386998  2.602085e-18
+#> 6   6    3  0.7875511  0.264960292  0.264960292  8.673617e-18
 head(tidy(result, component = "metrics"))
 #> # A tibble: 6 × 6
 #>    fold metric      n_assess prediction estimate method 
@@ -193,6 +193,84 @@ least 3 observations per assessment fold, not a guarantee of stable
 correlations. Smaller assessment folds trigger a warning, prioritize
 RMSE and MAE, and mark pooled out-of-fold correlations as descriptive.
 Explicit leave-one-out assessment is available with `resamples = NULL`.
+
+## Tune the selection level
+
+When comparing several edge-selection levels, `selection_levels`
+performs inner-fold selection separately within each outer training set.
+The outer assessment fold is excluded from that choice and is used only
+to estimate performance. The default objective is the mean inner-fold
+RMSE; set `selection_metric = "mae"` to select by mean MAE instead.
+Separate-sign construction selects by the `joint` prediction stream,
+while net construction selects by `net`. Inner-fold candidate scores and
+selected levels are available through `tidy(..., component = "tuning")`.
+The nested results estimate the performance of the selection procedure,
+and the selected level may differ across outer folds. See [Nested
+Selection-Level
+Tuning](https://psychelzh.github.io/cpmr/articles/nested-selection-tuning.md)
+for a detailed example and guidance on interpreting the results.
+
+``` r
+
+tuned_result <- cpm(
+  conmat = conmat,
+  behav = behav,
+  spec = spec(),
+  resamples = 5,
+  selection_levels = c(0.001, 0.01, 0.05),
+  selection_metric = "rmse",
+  inner_resamples = 4,
+  return_edges = "none"
+)
+
+summary(tuned_result)
+#> CPM summary:
+#>   Number of folds: 5
+#>   Pooled correlations (Pearson):
+#>     Joint: 0.156
+#>     Positive: 0.105
+#>     Negative: 0.122
+#>   Fold-wise correlations (Pearson):
+#>     Joint: 0.308 (SE 0.116) (3/5 folds)
+#>     Positive: 0.218 (SE 0.147) (3/5 folds)
+#>     Negative: 0.319 (SE 0.054) (3/5 folds)
+#>   Pooled RMSE:
+#>     Joint: 0.905
+#>     Positive: 0.923
+#>     Negative: 0.896
+#>   Pooled MAE:
+#>     Joint: 0.653
+#>     Positive: 0.648
+#>     Negative: 0.725
+tidy(tuned_result, component = "tuning")
+#> # A tibble: 15 × 7
+#>    outer_fold level metric prediction estimate n_inner_folds selected
+#>         <int> <dbl> <chr>  <chr>         <dbl>         <dbl> <lgl>   
+#>  1          1 0.001 rmse   joint         0.874             4 FALSE   
+#>  2          1 0.01  rmse   joint         0.832             4 TRUE    
+#>  3          1 0.05  rmse   joint         0.838             4 FALSE   
+#>  4          2 0.001 rmse   joint         1.02              4 FALSE   
+#>  5          2 0.01  rmse   joint         0.959             4 FALSE   
+#>  6          2 0.05  rmse   joint         0.938             4 TRUE    
+#>  7          3 0.001 rmse   joint         0.928             4 FALSE   
+#>  8          3 0.01  rmse   joint         0.972             4 FALSE   
+#>  9          3 0.05  rmse   joint         0.883             4 TRUE    
+#> 10          4 0.001 rmse   joint         0.801             4 TRUE    
+#> 11          4 0.01  rmse   joint         0.905             4 FALSE   
+#> 12          4 0.05  rmse   joint         0.929             4 FALSE   
+#> 13          5 0.001 rmse   joint         0.876             4 TRUE    
+#> 14          5 0.01  rmse   joint         0.920             4 FALSE   
+#> 15          5 0.05  rmse   joint         0.879             4 FALSE
+```
+
+Each inner-fold association vector is computed once and reused across
+the candidate levels for that split. No cached statistics are retained
+between folds or calls, so changes to folds, covariates, or selection
+settings cannot reuse stale values. Use
+[`set.seed()`](https://rdrr.io/r/base/Random.html) when reproducible
+random inner folds are needed. Nested tuning costs more than a
+fixed-specification run because each outer training set evaluates every
+candidate across its inner folds.
 
 By default,
 [`cpm()`](https://psychelzh.github.io/cpmr/reference/spec.md) stores

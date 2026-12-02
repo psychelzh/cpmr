@@ -33,6 +33,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/native-getting-started.html">Native Getting Started with cpmr</a></li>
+    <li><a class="dropdown-item" href="../articles/nested-selection-tuning.html">Nested Selection-Level Tuning</a></li>
     <li><a class="dropdown-item" href="../articles/anti-leakage-covariates.html">Leakage-Safe Covariate Handling in CPM</a></li>
   </ul>
 </li>
@@ -210,12 +211,12 @@ to obtain pooled metrics or the per-fold correlation table.</p>
 <span><span class="co">#&gt; 6            FALSE</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">predictions</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   row fold   observed        joint     positive      negative</span></span>
-<span><span class="co">#&gt; 1   1    5 -0.6339456  0.344338065  0.344338065  8.673617e-18</span></span>
+<span><span class="co">#&gt; 1   1    5 -0.6339456  0.344338065  0.344338065  2.602085e-18</span></span>
 <span><span class="co">#&gt; 2   2    1  0.4116546 -0.478738601  0.028245399 -5.179443e-01</span></span>
 <span><span class="co">#&gt; 3   3    1  0.2898583 -0.032769603  0.073529511 -1.070810e-01</span></span>
-<span><span class="co">#&gt; 4   4    3  0.7870086  0.001199379  0.001199379  1.387779e-17</span></span>
-<span><span class="co">#&gt; 5   5    5  0.1169538 -0.028386998 -0.028386998  8.673617e-18</span></span>
-<span><span class="co">#&gt; 6   6    3  0.7875511  0.264960292  0.264960292  1.387779e-17</span></span>
+<span><span class="co">#&gt; 4   4    3  0.7870086  0.001199379  0.001199379  8.673617e-18</span></span>
+<span><span class="co">#&gt; 5   5    5  0.1169538 -0.028386998 -0.028386998  2.602085e-18</span></span>
+<span><span class="co">#&gt; 6   6    3  0.7875511  0.264960292  0.264960292  8.673617e-18</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">result</span>, component <span class="op">=</span> <span class="st">"metrics"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 6</span></span></span>
 <span><span class="co">#&gt;    fold metric      n_assess prediction estimate method </span></span>
@@ -257,11 +258,85 @@ correlations. Smaller assessment folds trigger a warning, prioritize
 RMSE and MAE, and mark pooled out-of-fold correlations as descriptive.
 Explicit leave-one-out assessment is available with
 <code>resamples = NULL</code>.</p>
+</div>
+<div class="section level2">
+<h2 id="tune-the-selection-level">Tune the selection level<a class="anchor" aria-label="anchor" href="#tune-the-selection-level"></a>
+</h2>
+<p>When comparing several edge-selection levels,
+<code>selection_levels</code> performs inner-fold selection separately
+within each outer training set. The outer assessment fold is excluded
+from that choice and is used only to estimate performance. The default
+objective is the mean inner-fold RMSE; set
+<code>selection_metric = "mae"</code> to select by mean MAE instead.
+Separate-sign construction selects by the <code>joint</code> prediction
+stream, while net construction selects by <code>net</code>. Inner-fold
+candidate scores and selected levels are available through
+<code>tidy(..., component = "tuning")</code>. The nested results
+estimate the performance of the selection procedure, and the selected
+level may differ across outer folds. See <a href="nested-selection-tuning.html">Nested Selection-Level Tuning</a>
+for a detailed example and guidance on interpreting the results.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tuned_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spec.html">cpm</a></span><span class="op">(</span></span>
+<span>  conmat <span class="op">=</span> <span class="va">conmat</span>,</span>
+<span>  behav <span class="op">=</span> <span class="va">behav</span>,</span>
+<span>  spec <span class="op">=</span> <span class="fu"><a href="../reference/spec.html">spec</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  resamples <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>  selection_levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.001</span>, <span class="fl">0.01</span>, <span class="fl">0.05</span><span class="op">)</span>,</span>
+<span>  selection_metric <span class="op">=</span> <span class="st">"rmse"</span>,</span>
+<span>  inner_resamples <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  return_edges <span class="op">=</span> <span class="st">"none"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">tuned_result</span><span class="op">)</span></span>
+<span><span class="co">#&gt; CPM summary:</span></span>
+<span><span class="co">#&gt;   Number of folds: 5</span></span>
+<span><span class="co">#&gt;   Pooled correlations (Pearson):</span></span>
+<span><span class="co">#&gt;     Joint: 0.156</span></span>
+<span><span class="co">#&gt;     Positive: 0.105</span></span>
+<span><span class="co">#&gt;     Negative: 0.122</span></span>
+<span><span class="co">#&gt;   Fold-wise correlations (Pearson):</span></span>
+<span><span class="co">#&gt;     Joint: 0.308 (SE 0.116) (3/5 folds)</span></span>
+<span><span class="co">#&gt;     Positive: 0.218 (SE 0.147) (3/5 folds)</span></span>
+<span><span class="co">#&gt;     Negative: 0.319 (SE 0.054) (3/5 folds)</span></span>
+<span><span class="co">#&gt;   Pooled RMSE:</span></span>
+<span><span class="co">#&gt;     Joint: 0.905</span></span>
+<span><span class="co">#&gt;     Positive: 0.923</span></span>
+<span><span class="co">#&gt;     Negative: 0.896</span></span>
+<span><span class="co">#&gt;   Pooled MAE:</span></span>
+<span><span class="co">#&gt;     Joint: 0.653</span></span>
+<span><span class="co">#&gt;     Positive: 0.648</span></span>
+<span><span class="co">#&gt;     Negative: 0.725</span></span>
+<span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">tuned_result</span>, component <span class="op">=</span> <span class="st">"tuning"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 15 × 7</span></span></span>
+<span><span class="co">#&gt;    outer_fold level metric prediction estimate n_inner_folds selected</span></span>
+<span><span class="co">#&gt;         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>          1 0.001 rmse   joint         0.874             4 FALSE   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>          1 0.01  rmse   joint         0.832             4 TRUE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>          1 0.05  rmse   joint         0.838             4 FALSE   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>          2 0.001 rmse   joint         1.02              4 FALSE   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>          2 0.01  rmse   joint         0.959             4 FALSE   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>          2 0.05  rmse   joint         0.938             4 TRUE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>          3 0.001 rmse   joint         0.928             4 FALSE   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>          3 0.01  rmse   joint         0.972             4 FALSE   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>          3 0.05  rmse   joint         0.883             4 TRUE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>          4 0.001 rmse   joint         0.801             4 TRUE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>          4 0.01  rmse   joint         0.905             4 FALSE   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span>          4 0.05  rmse   joint         0.929             4 FALSE   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span>          5 0.001 rmse   joint         0.876             4 TRUE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span>          5 0.01  rmse   joint         0.920             4 FALSE   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span>          5 0.05  rmse   joint         0.879             4 FALSE</span></span></code></pre></div>
+<p>Each inner-fold association vector is computed once and reused across
+the candidate levels for that split. No cached statistics are retained
+between folds or calls, so changes to folds, covariates, or selection
+settings cannot reuse stale values. Use <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> when
+reproducible random inner folds are needed. Nested tuning costs more
+than a fixed-specification run because each outer training set evaluates
+every candidate across its inner folds.</p>
 <p>By default, <code><a href="../reference/spec.html">cpm()</a></code> stores fold-aggregated edge selection
 counts. This makes edge summaries immediately available in the common
 fold-based workflow.</p>
 <p>If you want to control edge storage explicitly:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">edge_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spec.html">cpm</a></span><span class="op">(</span></span>
 <span>  conmat <span class="op">=</span> <span class="va">conmat</span>,</span>
 <span>  behav <span class="op">=</span> <span class="va">behav</span>,</span>
@@ -288,7 +363,7 @@ truly needed.</p>
 </h2>
 <p>If you already have a partition scheme, pass it through
 <code>resamples</code>.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">custom_resamples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, breaks <span class="op">=</span> <span class="fl">4</span>, labels <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -337,7 +412,7 @@ analysis.</p>
 <p>Set <code>na_action = "exclude"</code> if you want <code>cpmr</code>
 to fit on complete cases while preserving original row positions in the
 outputs.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">behav_with_na</span> <span class="op">&lt;-</span> <span class="va">behav</span></span>
 <span><span class="va">behav_with_na</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">11</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA_real_</span></span>
 <span></span>

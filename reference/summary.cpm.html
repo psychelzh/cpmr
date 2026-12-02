@@ -19,6 +19,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/native-getting-started.html">Native Getting Started with cpmr</a></li>
+    <li><a class="dropdown-item" href="../articles/nested-selection-tuning.html">Nested Selection-Level Tuning</a></li>
     <li><a class="dropdown-item" href="../articles/anti-leakage-covariates.html">Leakage-Safe Covariate Handling in CPM</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -88,6 +89,10 @@ not stored.</p></dd>
 
 <dt><code>settings</code></dt>
 <dd><p>A list containing summary-relevant CPM settings.</p></dd>
+
+<dt><code>tuning</code></dt>
+<dd><p>Candidate-level inner-fold scores and selected levels by
+outer fold, or <code>NULL</code> for fixed-specification runs.</p></dd>
 
 
 </dl></div>

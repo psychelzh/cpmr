@@ -9,7 +9,7 @@ Tidy a `cpm` object
 tidy(
   x,
   ...,
-  component = c("metrics", "edges"),
+  component = c("metrics", "edges", "tuning"),
   level = c("foldwise", "pooled")
 )
 ```
@@ -30,7 +30,8 @@ tidy(
   A character vector indicating the component to tidy. Use `"metrics"`
   for metric tables derived from
   [`summary.cpm()`](https://psychelzh.github.io/cpmr/reference/summary.cpm.md),
-  or `"edges"` for stored edge output.
+  or `"edges"` for stored edge output, or `"tuning"` for nested
+  threshold candidate scores.
 
 - level:
 
@@ -38,7 +39,9 @@ tidy(
   returns RMSE, MAE, and out-of-fold correlations; `"foldwise"` returns
   one correlation row per fold and prediction stream. The pooled table's
   `descriptive_only` column flags correlations computed when assessment
-  folds contain fewer than three observations.
+  folds contain fewer than three observations. When
+  `component = "tuning"`, the result contains candidate-level scores and
+  the prediction stream and level selected within each outer fold.
 
 ## Value
 

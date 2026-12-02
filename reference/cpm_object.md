@@ -17,8 +17,8 @@ A `cpm` object is a list with the following elements:
 
 - `settings`:
 
-  Runtime settings used for the CPM run, including missing-data handling
-  and edge-storage preferences.
+  Runtime settings used for the CPM run, including missing-data
+  handling, edge-storage preferences, and any nested tuning settings.
 
 - `predictions`:
 
@@ -31,7 +31,12 @@ A `cpm` object is a list with the following elements:
 
 - `folds`:
 
-  List of assessment-row indices for each fold.
+  List of outer assessment-row indices for each fold.
+
+- `tuning`:
+
+  Candidate-level inner-fold scores and the selected level for each
+  outer fold, or `NULL` for fixed-specification runs.
 
 ## See also
 

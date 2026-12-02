@@ -53,6 +53,11 @@ A `cpm_summary` object with the following elements:
 
   A list containing summary-relevant CPM settings.
 
+- `tuning`:
+
+  Candidate-level inner-fold scores and selected levels by outer fold,
+  or `NULL` for fixed-specification runs.
+
 ## Details
 
 `summary.cpm()` reports pooled out-of-fold RMSE and MAE, pooled

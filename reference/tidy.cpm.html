@@ -19,6 +19,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/native-getting-started.html">Native Getting Started with cpmr</a></li>
+    <li><a class="dropdown-item" href="../articles/nested-selection-tuning.html">Nested Selection-Level Tuning</a></li>
     <li><a class="dropdown-item" href="../articles/anti-leakage-covariates.html">Leakage-Safe Covariate Handling in CPM</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -48,7 +49,7 @@
 <span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span></span>
 <span>  <span class="va">x</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  component <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"metrics"</span>, <span class="st">"edges"</span><span class="op">)</span>,</span>
+<span>  component <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"metrics"</span>, <span class="st">"edges"</span>, <span class="st">"tuning"</span><span class="op">)</span>,</span>
 <span>  level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"foldwise"</span>, <span class="st">"pooled"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -68,7 +69,8 @@
 <dt id="arg-component">component<a class="anchor" aria-label="anchor" href="#arg-component"></a></dt>
 <dd><p>A character vector indicating the component to tidy. Use
 <code>"metrics"</code> for metric tables derived from <code><a href="summary.cpm.html">summary.cpm()</a></code>, or
-<code>"edges"</code> for stored edge output.</p></dd>
+<code>"edges"</code> for stored edge output, or <code>"tuning"</code> for nested threshold
+candidate scores.</p></dd>
 
 
 <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
@@ -76,7 +78,9 @@
 <code>"pooled"</code> returns RMSE, MAE, and out-of-fold correlations; <code>"foldwise"</code>
 returns one correlation row per fold and prediction stream. The pooled
 table's <code>descriptive_only</code> column flags correlations computed when
-assessment folds contain fewer than three observations.</p></dd>
+assessment folds contain fewer than three observations. When
+<code>component = "tuning"</code>, the result contains candidate-level scores and
+the prediction stream and level selected within each outer fold.</p></dd>
 
 </dl></div>
     <div class="section level2">

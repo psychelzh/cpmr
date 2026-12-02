@@ -25,7 +25,10 @@ cpm(
   covariates = NULL,
   resamples = 10L,
   return_edges = c("sum", "none", "all"),
-  na_action = c("fail", "exclude")
+  na_action = c("fail", "exclude"),
+  selection_levels = NULL,
+  selection_metric = c("rmse", "mae"),
+  inner_resamples = 5L
 )
 ```
 
@@ -96,17 +99,42 @@ cpm(
   missing. `"exclude"` fits on complete cases and keeps the original row
   layout in the returned predictions.
 
+- selection_levels:
+
+  Optional numeric vector of at least two candidate levels for the
+  selection criterion in `spec`. When supplied, `cpm()` uses nested
+  assessment: each outer training set selects a level using inner folds,
+  then the selected level is evaluated on that outer assessment fold.
+  Candidate values must be unique and between 0 and 1.
+
+- selection_metric:
+
+  Inner-fold prediction-error metric used to select a candidate level by
+  its mean across inner folds, using the primary prediction stream
+  (`"joint"` or `"net"`). `"rmse"` is the default; `"mae"` is also
+  supported. Ties are resolved by the first value in `selection_levels`.
+
+- inner_resamples:
+
+  Number of folds used to compare candidate selection levels within each
+  outer training set. Defaults to 5.
+
 ## Value
 
 `spec()` returns a CPM specification object that can be reused across
 CPM runs.
 
 `cpm()` returns a `cpm` object containing observation-level predictions,
-assessment folds, and optional stored edges. Call
+assessment folds, optional stored edges, and optional tuning results.
+Call
 [`summary.cpm()`](https://psychelzh.github.io/cpmr/reference/summary.cpm.md)
 for prediction errors and correlation summaries, or
 [`tidy.cpm()`](https://psychelzh.github.io/cpmr/reference/tidy.cpm.md)
-for their pooled or fold-wise tables.
+for their pooled or fold-wise tables. When `selection_levels` is
+supplied, use `tidy(..., component = "tuning")` to inspect the
+inner-fold candidate scores and selected level for each outer fold. The
+summary metrics then describe the nested outer-fold predictions, not the
+inner-fold selection scores.
 
 ## Details
 
